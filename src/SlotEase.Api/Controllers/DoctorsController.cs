@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using SlotEase.Application.DTOs.Doctors;
 using SlotEase.Application.Interfaces;
 
@@ -23,6 +24,7 @@ public class DoctorsController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     public async Task<ActionResult<DoctorDto>> Create(CreateDoctorDto dto)
     {
         var created = await _doctorService.CreateAsync(dto);
