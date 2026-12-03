@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using SlotEase.Application.DTOs.Departments;
 using SlotEase.Application.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 
 namespace SlotEase.Api.Controllers;
 
@@ -23,6 +24,7 @@ public class DepartmentsController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     public async Task<ActionResult<DepartmentDto>> Create(CreateDepartmentDto dto)
     {
         var created = await _departmentService.CreateAsync(dto);
