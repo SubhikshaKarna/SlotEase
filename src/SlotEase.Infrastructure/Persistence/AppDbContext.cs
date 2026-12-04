@@ -10,6 +10,7 @@ public class AppDbContext : DbContext
     public DbSet<Department> Departments => Set<Department>();
     public DbSet<Doctor> Doctors => Set<Doctor>();
     public DbSet<User> Users => Set<User>();
+    public DbSet<DoctorSchedule> DoctorSchedules => Set<DoctorSchedule>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -37,6 +38,17 @@ public class AppDbContext : DbContext
             e.Property(x => x.PasswordHash).IsRequired().HasMaxLength(500);
             e.Property(x => x.Role).HasConversion<string>().HasMaxLength(20);
             e.HasIndex(x => x.Email).IsUnique();
+        });
+        modelBuilder.Entity<DoctorSchedule>(e =>
+        {
+            e.Property(x => x.DayOfWeek).HasConversion<string>().HasMaxLength(10);
+
+            e.HasOne(x => x.Doctor)
+             .WithMany()
+             .HasForeignKey(x => x.DoctorId)
+             .OnDelete(DeleteBehavior.Cascade);
+
+            e.HasIndex(x => new { x.DoctorId, x.DayOfWeek });
         });
     }
 }
