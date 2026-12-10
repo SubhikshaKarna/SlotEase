@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SlotEase.Application.DTOs.Doctors;
+using SlotEase.Application.DTOs.Schedules;
 using SlotEase.Application.Interfaces;
 
 namespace SlotEase.Api.Controllers;
@@ -10,10 +11,12 @@ namespace SlotEase.Api.Controllers;
 public class DoctorsController : ControllerBase
 {
     private readonly IDoctorService _doctorService;
+    private readonly IScheduleService _scheduleService;
 
-    public DoctorsController(IDoctorService doctorService)
+    public DoctorsController(IDoctorService doctorService, IScheduleService scheduleService)
     {
         _doctorService = doctorService;
+        _scheduleService = scheduleService;
     }
 
     [HttpGet]
@@ -29,5 +32,19 @@ public class DoctorsController : ControllerBase
     {
         var created = await _doctorService.CreateAsync(dto);
         return Created($"/api/doctors/{created.Id}", created);
+    }
+
+    [HttpGet("{doctorId}/schedules")]
+    public async Task<ActionResult<List<ScheduleDto>>> GetSchedules(int doctorId)
+    {
+        return Ok(await _scheduleService.GetByDoctorAsync(doctorId));
+    }
+
+    [HttpPost("{doctorId}/schedules")]
+    [Authorize(Roles = "Admin")]
+    public async Task<ActionResult<ScheduleDto>> CreateSchedule(int doctorId, CreateScheduleDto dto)
+    {
+        var created = await _scheduleService.CreateAsync(doctorId, dto);
+        return Created($"/api/doctors/{doctorId}/schedules", created);
     }
 }

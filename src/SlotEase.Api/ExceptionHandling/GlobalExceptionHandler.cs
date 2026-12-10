@@ -22,6 +22,7 @@ public class GlobalExceptionHandler : IExceptionHandler
         {
             ConflictException => (StatusCodes.Status409Conflict, "Conflict"),
             UnauthorizedException => (StatusCodes.Status401Unauthorized, "Unauthorized"),
+            BadRequestException => (StatusCodes.Status400BadRequest, "Bad Request"),
             _ => (StatusCodes.Status500InternalServerError, "An unexpected error occurred.")
         };
 
