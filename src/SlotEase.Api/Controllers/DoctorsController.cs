@@ -47,4 +47,10 @@ public class DoctorsController : ControllerBase
         var created = await _scheduleService.CreateAsync(doctorId, dto);
         return Created($"/api/doctors/{doctorId}/schedules", created);
     }
+
+    [HttpGet("{doctorId}/slots")]
+    public async Task<ActionResult<List<SlotDto>>> GetSlots(int doctorId, [FromQuery] DateOnly date)
+    {
+        return Ok(await _scheduleService.GetSlotsAsync(doctorId, date));
+    }
 }
