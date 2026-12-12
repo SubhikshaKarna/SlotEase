@@ -11,6 +11,7 @@ public class AppDbContext : DbContext
     public DbSet<Doctor> Doctors => Set<Doctor>();
     public DbSet<User> Users => Set<User>();
     public DbSet<DoctorSchedule> DoctorSchedules => Set<DoctorSchedule>();
+    public DbSet<Appointment> Appointments => Set<Appointment>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -31,6 +32,7 @@ public class AppDbContext : DbContext
              .HasForeignKey(x => x.DepartmentId)
              .OnDelete(DeleteBehavior.Restrict);
         });
+
         modelBuilder.Entity<User>(e =>
         {
             e.Property(x => x.FullName).IsRequired().HasMaxLength(150);
@@ -39,6 +41,7 @@ public class AppDbContext : DbContext
             e.Property(x => x.Role).HasConversion<string>().HasMaxLength(20);
             e.HasIndex(x => x.Email).IsUnique();
         });
+
         modelBuilder.Entity<DoctorSchedule>(e =>
         {
             e.Property(x => x.DayOfWeek).HasConversion<string>().HasMaxLength(10);
@@ -49,6 +52,30 @@ public class AppDbContext : DbContext
              .OnDelete(DeleteBehavior.Cascade);
 
             e.HasIndex(x => new { x.DoctorId, x.DayOfWeek });
+        });
+
+        modelBuilder.Entity<Appointment>(e =>
+        {
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.Reason).HasMaxLength(500);
+            e.Property(x => x.RowVersion).IsRowVersion();
+
+            e.HasOne(x => x.Doctor)
+             .WithMany()
+             .HasForeignKey(x => x.DoctorId)
+             .OnDelete(DeleteBehavior.Restrict);
+
+            e.HasOne(x => x.Patient)
+             .WithMany()
+             .HasForeignKey(x => x.PatientUserId)
+             .OnDelete(DeleteBehavior.Restrict);
+
+            e.HasIndex(x => new { x.DoctorId, x.AppointmentDate, x.StartTime })
+             .IsUnique()
+             .HasFilter("[Status] IN ('Booked', 'CheckedIn', 'InProgress', 'Completed')")
+             .HasDatabaseName("UX_Appointments_ActiveSlot");
+
+            e.HasIndex(x => new { x.PatientUserId, x.AppointmentDate });
         });
     }
 }
